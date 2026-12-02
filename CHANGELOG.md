@@ -7,6 +7,10 @@ Le panneau « Quoi de neuf ? » du jeu en est la version courte, pour les joueur
 
 ---
 
+## v1.26.3 — Admin : donner le droit d'inviter à tous (2 décembre 2026)
+- Admin, onglet Invitations : nouveau bouton « 🎟️ Les donner à tous les joueurs » (nombre réglé dans « Invitations données », confirmation avant d'agir, joueurs bloqués ignorés).
+- Rien ne change dans le jeu. Pas de news.
+
 ## v1.26.2 — 1 mois : confettis, gâteau à l'accueil, news en tête (20 novembre 2026)
 - Dune du jour du 20 novembre : gâteau deux fois plus grand ; le toucher fait pleuvoir des confettis sur tout l'écran pendant 2 à 3 secondes, avec « JOYEUX ANNIVERSAIRE ! BOUSIER A 1 MOIS » en grand au milieu de l'écran
   (une fois par essai). Seulement pour les yeux : aucun effet sur la taille, le score ou les récompenses.
