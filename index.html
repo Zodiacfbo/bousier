@@ -158,6 +158,9 @@ input, textarea {
   -webkit-user-select: text; user-select: text; outline: none;
 }
 
+.notechk { display: flex; align-items: flex-start; gap: calc(var(--u) * 3); margin: calc(var(--u) * 2) 0 calc(var(--u) * 3); line-height: 1.3; text-align: left; cursor: pointer; }
+.notechk input { width: calc(var(--u) * 7); height: calc(var(--u) * 7); min-width: calc(var(--u) * 7); margin: 0; padding: 0; accent-color: #ffb84a; }
+
 .title {
   font-size: calc(var(--u) * 22); font-weight: 700; text-align: center; color: #ffd25a; letter-spacing: .04em; line-height: 1;
   text-shadow: var(--u) var(--u) 0 #b5662a, calc(var(--u)*2) calc(var(--u)*2) 0 #5a2a1a, calc(var(--u)*3) calc(var(--u)*3) 0 #120a16;
@@ -5201,16 +5204,17 @@ const App = {
 
   formValues() {
     const v = id => (this.ui.querySelector('#' + id) || {}).value || '';
-    return { name: v('pname').trim(), pw: v('ppass'), pw2: v('ppass2') };
+    return { name: v('pname').trim(), pw: v('ppass'), pw2: v('ppass2'), noted: !!(this.ui.querySelector('#pnote') || {}).checked };
   },
 
   async doCreate() {
-    const { name, pw, pw2 } = this.formValues();
+    const { name, pw, pw2, noted } = this.formValues();
     if (!name) return this.formError('Choisis un pseudo.');
     const pb = nameProblem(name);
     if (pb) return this.formError(pb);
     if (pw.length < 6) return this.formError('Mot de passe : 6 caractères minimum.');
     if (pw !== pw2) return this.formError('Les deux mots de passe ne sont pas identiques.');
+    if (!noted) return this.formError('Coche la case : note ton mot de passe pour ne pas le perdre.');
     this.formError('Un instant…');
     const r = await Online.create(name, pw, INVITE_CODE);
     if (r.error) return this.formError(r.error);
@@ -5288,8 +5292,10 @@ const App = {
   },
 
   async doSecure() {
-    const pw = (this.ui.querySelector('#spass') || {}).value || '';
+    const q = id => this.ui.querySelector('#' + id) || {}, pw = q('spass').value || '';
     if (pw.length < 6) return this.formError('6 caractères minimum.');
+    if (pw !== (q('spass2').value || '')) return this.formError('Les deux mots de passe ne sont pas identiques.');
+    if (!q('snote').checked) return this.formError('Coche la case : note ton mot de passe pour ne pas le perdre.');
     this.formError('Un instant…');
     const err = await Online.secure(this.p, pw);
     if (err) return this.formError(err);
@@ -5734,7 +5740,8 @@ const App = {
       <div class="panel">
         <input id="pname" maxlength="14" placeholder="Pseudo" autocomplete="username" value="${esc(prefill)}">
         <input id="ppass" class="pw" type="password" placeholder="Mot de passe${confirm ? ' (6 caractères min.)' : ''}" autocomplete="${confirm ? 'new' : 'current'}-password" ${confirm ? '' : `onkeydown="if(event.key==='Enter')App.doLogin()"`}>
-        ${confirm ? `<input id="ppass2" class="pw" type="password" placeholder="Confirme le mot de passe" autocomplete="new-password" onkeydown="if(event.key==='Enter')App.doCreate()">` : ''}
+        ${confirm ? `<input id="ppass2" class="pw" type="password" placeholder="Confirme le mot de passe" autocomplete="new-password" onkeydown="if(event.key==='Enter')App.doCreate()">
+        <label class="notechk"><input type="checkbox" id="pnote"><span>J\'ai noté mon mot de passe pour ne pas le perdre.</span></label>` : ''}
         <button class="btn ghost small" data-a="eye">👁️ Afficher / masquer</button>
         <div class="tiny bad form-err"></div>
         <button class="btn big" data-a="${action}">${label}</button>
@@ -6314,7 +6321,9 @@ const App = {
     const account = p.account
       ? '<div class="good">🔒 Connecté. Pour jouer sur un autre téléphone, mets ton pseudo et ton mot de passe.</div>'
       : `<p>Choisis un mot de passe : sans lui, tu perds ton pseudo si tu changes de téléphone ou réinstalles le jeu.</p>
-        <input id="spass" type="password" minlength="6" placeholder="Mot de passe (6 caractères min.)" autocomplete="new-password" onkeydown="if(event.key==='Enter')App.doSecure()">
+        <input id="spass" type="password" minlength="6" placeholder="Mot de passe (6 caractères min.)" autocomplete="new-password">
+        <input id="spass2" type="password" placeholder="Confirme le mot de passe" autocomplete="new-password" onkeydown="if(event.key==='Enter')App.doSecure()">
+        <label class="notechk"><input type="checkbox" id="snote"><span>J\'ai noté mon mot de passe pour ne pas le perdre.</span></label>
         <div class="tiny bad form-err"></div>
         <button class="btn" data-a="secure">🔒 Choisir mon mot de passe</button>`;
     const st = p.stats, rec = st.rec || {}, tot = st.tot || {};
