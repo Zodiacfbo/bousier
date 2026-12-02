@@ -7,6 +7,13 @@ Le panneau « Quoi de neuf ? » du jeu en est la version courte, pour les joueur
 
 ---
 
+## v1.26.5 — Mot de passe : case à cocher, changement depuis le profil ; news d'invitation (2 décembre 2026)
+- Création du profil : case obligatoire « J'ai noté mon mot de passe pour ne pas le perdre ».
+- Profil, « Choisir mon mot de passe » (anciens profils) : confirmation du mot de passe + même case.
+- Profil, compte connecté : nouveau bouton « 🔑 Changer mon mot de passe » (ancien mot de passe + nouveau + confirmation + case). Si l'ancien est oublié, l'organisateur garde la procédure de l'admin.
+- Firebase (vendor) reconstruit avec `reauthenticateWithCredential` et `updatePassword` (`VENDOR_VERSION` 8, `?v=8` dans `admin.html` et `sw.js`).
+- News « Bousier s'ouvre un peu ! » (parrainage : 2 invitations, 150 🟡 pour les deux).
+
 ## v1.26.4 — Aventure : faim un peu plus forte, tubes retirés (2 décembre 2026)
 - Faim un peu plus forte dans l'oasis (1,15 → 1,3) et la rivière sauvage (1,3 → 1,55) ; le désert ne change pas.
 - Les tubes à essai (bonus au hasard sur la piste) ne sont plus posés dans l'aventure : les bonus viennent des cartes choisies aux arrêts. Ils restent dans l'entraînement aléatoire et le code est gardé.

@@ -1940,7 +1940,7 @@ const inviteCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b =>
 const inviteUrl = code => GAME_URL + (ONLINE_ENV === 'dev' ? 'dev/' : '') + '?invite=' + code;
 const INVITE_REWARD = 150, INVITE_DAYS = 3;
 function clearInvite() { INVITE_CODE = null; try { localStorage.removeItem(INVITE_KEY); } catch (e) { } }
-const VENDOR_VERSION = 7;
+const VENDOR_VERSION = 8;
 // La version de test (/dev/) est réservée à l'organisateur (compte Florent) :
 // verrouillée ici et, surtout, dans les règles Firestore (okEnv / openEnv).
 const DEV_LOCKED = ONLINE_ENV === 'dev';
@@ -2803,6 +2803,23 @@ const Online = {
       await withTimeout(c.fb.linkWithCredential(user, c.fb.EmailAuthProvider.credential(accountEmail(p.name), password)), 10000);
       p.account = true; Store.save();
       await this.syncProfile(p);
+      return null;
+    } catch (e) { return this.authError(e); }
+  },
+  // Change le mot de passe du compte connecté (il faut connaître l'ancien : Firebase redemande une connexion récente)
+  async changePassword(p, oldPw, newPw) {
+    try {
+      const c = await withTimeout(this.connect(), 8000);
+      if (!c) return 'Pas de connexion.';
+      const user = c.auth.currentUser;
+      if (!user || user.isAnonymous) return 'Ce profil n\'a pas encore de mot de passe.';
+      try { await withTimeout(c.fb.reauthenticateWithCredential(user, c.fb.EmailAuthProvider.credential(accountEmail(p.name), oldPw)), 10000); }
+      catch (e) {
+        const code = e && e.code || '';
+        if (code.includes('invalid-credential') || code.includes('wrong-password')) return 'Mot de passe actuel incorrect.';
+        throw e;
+      }
+      await withTimeout(c.fb.updatePassword(user, newPw), 10000);
       return null;
     } catch (e) { return this.authError(e); }
   },
@@ -5184,6 +5201,7 @@ const App = {
       annok: () => { safeStorageSet('bousier_annseen_' + ONLINE_ENV, JSON.stringify([...annSeen(), v].slice(-40))); this.show('home'); },
       eye: () => { for (const i of this.ui.querySelectorAll('input.pw')) i.type = i.type === 'password' ? 'text' : 'password'; },
       secure: () => this.doSecure(),
+      changepw: () => this.doChangePw(),
       saveteam: () => this.saveTeam(),
       tuto: () => {
         if (v === 'done') { Store.data.settings.tutoDone = true; Store.save(); this.show('home'); }
@@ -5291,6 +5309,18 @@ const App = {
     this.syncOnStart();
   },
 
+  async doChangePw() {
+    const q = id => this.ui.querySelector('#' + id) || {}, old = q('cpass0').value || '', pw = q('cpass').value || '';
+    if (!old) return this.formError('Écris ton mot de passe actuel.');
+    if (pw.length < 6) return this.formError('Nouveau mot de passe : 6 caractères minimum.');
+    if (pw !== (q('cpass2').value || '')) return this.formError('Les deux nouveaux mots de passe ne sont pas identiques.');
+    if (!q('cnote').checked) return this.formError('Coche la case : note ton mot de passe pour ne pas le perdre.');
+    this.formError('Un instant…');
+    const err = await Online.changePassword(this.p, old, pw);
+    if (err) return this.formError(err);
+    this.toast('Mot de passe changé ! 🔑');
+    this.show('profile');
+  },
   async doSecure() {
     const q = id => this.ui.querySelector('#' + id) || {}, pw = q('spass').value || '';
     if (pw.length < 6) return this.formError('6 caractères minimum.');
@@ -6319,7 +6349,16 @@ const App = {
     // parrainage : encadré visible seulement pour les joueurs autorisés à inviter
     const inv = p.account ? await Online.myInvites() : null;
     const account = p.account
-      ? '<div class="good">🔒 Connecté. Pour jouer sur un autre téléphone, mets ton pseudo et ton mot de passe.</div>'
+      ? `<div class="good">🔒 Connecté. Pour jouer sur un autre téléphone, mets ton pseudo et ton mot de passe.</div>
+        <details style="margin-top:8px"><summary>🔑 Changer mon mot de passe</summary>
+          <p class="tiny">Il faut connaître ton mot de passe actuel. Si tu l'as oublié, demande à l'organisateur du jeu.</p>
+          <input id="cpass0" class="pw" type="password" placeholder="Mot de passe actuel" autocomplete="current-password">
+          <input id="cpass" class="pw" type="password" placeholder="Nouveau mot de passe (6 caractères min.)" autocomplete="new-password">
+          <input id="cpass2" class="pw" type="password" placeholder="Confirme le nouveau mot de passe" autocomplete="new-password" onkeydown="if(event.key==='Enter')App.doChangePw()">
+          <label class="notechk"><input type="checkbox" id="cnote"><span>J\'ai noté mon nouveau mot de passe pour ne pas le perdre.</span></label>
+          <div class="tiny bad form-err"></div>
+          <button class="btn" data-a="changepw">🔑 Changer</button>
+        </details>`
       : `<p>Choisis un mot de passe : sans lui, tu perds ton pseudo si tu changes de téléphone ou réinstalles le jeu.</p>
         <input id="spass" type="password" minlength="6" placeholder="Mot de passe (6 caractères min.)" autocomplete="new-password">
         <input id="spass2" type="password" placeholder="Confirme le mot de passe" autocomplete="new-password" onkeydown="if(event.key==='Enter')App.doSecure()">
