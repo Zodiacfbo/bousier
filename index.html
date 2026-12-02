@@ -6784,7 +6784,8 @@ if (SURVIVAL_ON) (() => {
       if (o.def.id === 'cactus') o.def = CACTUS_SOFT;  // en aventure, le cactus ne pique pas : c'est un objet comme les autres
       const t = oasisAt(o.y);
       // les obstacles (pics, barils, scorpions) sont retirés : les animaux du monde sont placés plus bas, selon la distance
-      if ((o.def.hazard && !o.def.pickup) || o.def.id === 'scorpion') return null;
+      // les tubes à essai (bonus au hasard sur la piste) sont retirés de l'aventure : les bonus viennent des cartes choisies aux arrêts
+      if (o.def.pickup || (o.def.hazard && !o.def.pickup) || o.def.id === 'scorpion') return null;
       if (!t || o.def.pickup || !rng.chance(t)) return o;
       let def = null;
       const rv = riverAt(o.y);
