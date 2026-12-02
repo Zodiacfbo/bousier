@@ -7,6 +7,11 @@ Le panneau « Quoi de neuf ? » du jeu en est la version courte, pour les joueur
 
 ---
 
+## v1.26.4 — Aventure : faim un peu plus forte, tubes retirés (2 décembre 2026)
+- Faim un peu plus forte dans l'oasis (1,15 → 1,3) et la rivière sauvage (1,3 → 1,55) ; le désert ne change pas.
+- Les tubes à essai (bonus au hasard sur la piste) ne sont plus posés dans l'aventure : les bonus viennent des cartes choisies aux arrêts. Ils restent dans l'entraînement aléatoire et le code est gardé.
+- Pas de news.
+
 ## v1.26.3 — Admin : donner le droit d'inviter à tous (2 décembre 2026)
 - Admin, onglet Invitations : nouveau bouton « 🎟️ Les donner à tous les joueurs » (nombre réglé dans « Invitations données », confirmation avant d'agir, joueurs bloqués ignorés).
 - Rien ne change dans le jeu. Pas de news.
